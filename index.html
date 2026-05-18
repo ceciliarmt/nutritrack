@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NutriTrack">
+<meta name="theme-color" content="#1A1A1A">
+<title>NutriTrack · Cecilia</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F8F5F0;
+  --card: #FFFFFF;
+  --ink: #1A1A1A;
+  --ink2: #4A4845;
+  --muted: #9A9590;
+  --line: #E8E4DC;
+  --moss: #3D6B38;
+  --moss-light: #6A9E64;
+  --moss-pale: #D6EAD3;
+  --clay: #B85C38;
+  --clay-pale: #F0D5C8;
+  --amber: #C4891A;
+  --amber-pale: #FAE8C0;
+  --nav-h: 72px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── STATUS BAR AREA ── */
+.status-bar {
+  background: var(--ink);
+  height: env(safe-area-inset-top, 0px);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--ink);
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 14px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 99;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.app-header h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem; font-weight: 500;
+  color: #F8F5F0; letter-spacing: -0.01em;
+}
+.app-header h1 em { color: var(--moss-light); font-style: normal; font-weight: 400; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.sync-indicator {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #4A4845; transition: background 0.3s;
+}
+.sync-indicator.on { background: var(--moss-light); }
+.header-date-chip {
+  font-size: 0.72rem; color: #9A9590; font-weight: 400;
+  background: rgba(255,255,255,0.08);
+  border-radius: 99px; padding: 4px 10px;
+}
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 58px);
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  min-height: 100vh;
+}
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 16px 16px 8px; }
+.section.active { display: block; }
+
+/* ── DATE STRIP ── */
+.date-strip {
+  display: flex; align-items: center; gap: 0;
+  background: var(--card); border-radius: 16px;
+  overflow: hidden; margin-bottom: 14px;
+  border: 1px solid var(--line);
+}
+.date-arrow {
+  width: 52px; min-height: 52px;
+  background: none; border: none;
+  font-size: 1.4rem; color: var(--ink2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.date-arrow:active { background: var(--bg); }
+.date-center {
+  flex: 1; text-align: center; padding: 14px 8px;
+}
+.date-center .date-main { font-size: 0.95rem; font-weight: 500; color: var(--ink); text-transform: capitalize; }
+.date-center .date-sub { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+/* ── PROGRESS RING ── */
+.progress-card {
+  background: var(--card); border-radius: 20px;
+  padding: 18px 20px; margin-bottom: 14px;
+  border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 16px;
+}
+.ring-wrap { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+.ring-wrap svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--line); stroke-width: 5; }
+.ring-fill { fill: none; stroke: var(--moss-light); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.6s cubic-bezier(.4,0,.2,1); }
+.ring-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.82rem; font-weight: 500; color: var(--moss);
+}
+.progress-info { flex: 1; }
+.progress-info .prog-title { font-size: 1rem; font-weight: 500; color: var(--ink); }
+.progress-info .prog-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.progress-info .prog-bar-wrap { margin-top: 8px; height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.progress-info .prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--moss-pale), var(--moss-light)); border-radius: 99px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+
+/* ── MEAL CARDS ── */
+.meal-card {
+  background: var(--card);
+  border-radius: 20px;
+  margin-bottom: 12px;
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+  transition: border-color 0.25s;
+}
+.meal-card.complete { border-color: var(--moss-light); }
+
+.meal-card-head {
+  display: flex; align-items: center;
+  padding: 14px 18px 12px;
+  gap: 12px; cursor: pointer;
+  user-select: none;
+}
+.meal-emoji {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+  background: var(--bg);
+}
+.meal-card.complete .meal-emoji { background: var(--moss-pale); }
+.meal-meta { flex: 1; }
+.meal-name { font-size: 0.95rem; font-weight: 500; color: var(--ink); }
+.meal-time-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.meal-time { font-size: 0.72rem; color: var(--muted); }
+.meal-badge-sm {
+  font-size: 0.6rem; background: var(--amber-pale); color: var(--amber);
+  border-radius: 4px; padding: 1px 6px; font-weight: 500;
+}
+.meal-progress-mini {
+  display: flex; align-items: center; gap: 6px;
+}
+.meal-pct { font-size: 0.78rem; font-weight: 500; color: var(--moss); }
+.meal-chevron {
+  width: 20px; height: 20px; color: var(--muted);
+  transition: transform 0.25s;
+  display: flex; align-items: center; justify-content: center;
+}
+.meal-card.open .meal-chevron { transform: rotate(180deg); }
+
+.meal-body { display: none; padding: 0 16px 14px; }
+.meal-card.open .meal-body { display: block; }
+
+/* ── PORTION GROUPS ── */
+.por-group {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.por-group:first-child { border-top: none; }
+.por-group-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.por-group-name { font-size: 0.82rem; font-weight: 500; color: var(--ink2); }
+.por-count-badge {
+  font-size: 0.68rem; font-weight: 500;
+  padding: 2px 8px; border-radius: 99px;
+  background: var(--bg); color: var(--muted);
+  transition: all 0.2s;
+}
+.por-count-badge.done { background: var(--moss-pale); color: var(--moss); }
+.por-units { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.por-unit {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.por-unit:active { transform: scale(0.92); }
+.por-unit.ticked {
+  background: var(--moss);
+  border-color: var(--moss);
+}
+.por-unit .check-inner {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.por-unit .check-inner svg { display: none; }
+.por-unit.ticked .check-inner svg { display: block; }
+.por-unit-num {
+  font-size: 0.72rem; font-weight: 500; color: var(--muted);
+}
+.por-unit.ticked .por-unit-num { display: none; }
+
+/* ── NOTES ── */
+.notes-card {
+  background: var(--card);
+  border-radius: 20px; padding: 16px 18px;
+  margin-bottom: 12px; border: 1px solid var(--line);
+}
+.notes-label {
+  font-size: 0.72rem; font-weight: 500; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  display: block; margin-bottom: 8px;
+}
+.notes-ta {
+  width: 100%; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 14px; font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; color: var(--ink); resize: none;
+  outline: none; transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.notes-ta:focus { border-color: var(--moss-light); }
+
+/* ── SAVE FAB ── */
+.save-fab {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  right: 20px;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--moss);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(61,107,56,0.35);
+  transition: transform 0.15s, opacity 0.15s;
+  z-index: 80;
+  -webkit-tap-highlight-color: transparent;
+}
+.save-fab:active { transform: scale(0.92); }
+.save-fab svg { color: white; }
+
+/* ── HISTORIAL ── */
+.week-row {
+  display: flex; gap: 6px; margin-bottom: 16px;
+  overflow-x: auto; padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.week-row::-webkit-scrollbar { display: none; }
+.wday {
+  flex: 0 0 auto; width: 44px;
+  background: var(--card); border-radius: 14px;
+  padding: 10px 4px; text-align: center;
+  border: 1.5px solid var(--line);
+}
+.wday.is-today { border-color: var(--moss); }
+.wday .wd-name { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.wday .wd-num { font-size: 0.95rem; font-weight: 500; color: var(--ink); margin: 3px 0; }
+.wday .wd-bar { height: 4px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 0 4px; }
+.wday .wd-bar-fill { height: 100%; background: var(--moss-light); border-radius: 99px; }
+
+.hist-list { display: flex; flex-direction: column; gap: 10px; }
+.hist-item {
+  background: var(--card); border-radius: 18px;
+  padding: 16px 18px; border: 1px solid var(--line);
+}
+.hist-item-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.hist-date { font-size: 0.88rem; font-weight: 500; color: var(--ink); text-transform: capitalize; }
+.hist-pct {
+  font-size: 0.85rem; font-weight: 500; padding: 3px 10px;
+  border-radius: 99px;
+}
+.hist-pct.high { background: var(--moss-pale); color: var(--moss); }
+.hist-pct.mid { background: var(--amber-pale); color: var(--amber); }
+.hist-pct.low { background: var(--clay-pale); color: var(--clay); }
+.hist-meals-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.hist-meal-chip {
+  font-size: 0.68rem; padding: 3px 10px; border-radius: 99px;
+  font-weight: 500;
+}
+.hist-meal-chip.done { background: var(--moss-pale); color: var(--moss); }
+.hist-meal-chip.miss { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+
+/* ── PLAN TABLE ── */
+.plan-scroll { overflow-x: auto; border-radius: 16px; margin-bottom: 14px; }
+.plan-tbl { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 480px; background: var(--card); }
+.plan-tbl thead tr { background: var(--ink); }
+.plan-tbl th { padding: 10px 12px; color: #F8F5F0; font-weight: 500; font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; text-align: center; white-space: nowrap; }
+.plan-tbl th:first-child { text-align: left; }
+.plan-tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: center; color: var(--ink2); font-size: 0.78rem; }
+.plan-tbl td:first-child { text-align: left; font-weight: 500; color: var(--ink); }
+.plan-tbl tr:last-child td { border-bottom: none; }
+.plan-tbl tr:nth-child(even) td { background: var(--bg); }
+.pbadge { display: inline-block; background: var(--moss-pale); color: var(--moss); border-radius: 5px; padding: 1px 7px; font-weight: 600; font-size: 0.7rem; }
+.pbadge.z { background: transparent; color: var(--line); }
+
+.recs-card { background: #FDF6EE; border: 1px solid var(--clay-pale); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
+.recs-card h4 { font-family: 'Fraunces', serif; font-size: 1rem; color: var(--clay); margin-bottom: 10px; font-weight: 500; }
+.recs-card li { font-size: 0.82rem; color: var(--ink2); list-style: none; padding: 4px 0; border-bottom: 1px solid var(--clay-pale); line-height: 1.5; }
+.recs-card li:last-child { border-bottom: none; }
+.recs-card li::before { content: "✦ "; color: var(--clay); font-size: 0.65rem; }
+
+/* ── EQUIVALENCIAS ── */
+.efilter { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+.efilter::-webkit-scrollbar { display: none; }
+.efbtn {
+  flex: 0 0 auto;
+  background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 99px; padding: 7px 16px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.78rem;
+  font-weight: 500; color: var(--muted); cursor: pointer;
+  transition: all 0.18s; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.efbtn.active { background: var(--ink); color: #F8F5F0; border-color: var(--ink); }
+
+.eq-list { display: flex; flex-direction: column; gap: 6px; }
+.eq-item {
+  background: var(--card); border-radius: 14px;
+  padding: 13px 16px; border: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.eq-food { font-size: 0.88rem; font-weight: 500; color: var(--ink); }
+.eq-por { font-size: 0.78rem; background: var(--moss-pale); color: var(--moss); border-radius: 8px; padding: 3px 10px; font-weight: 500; flex-shrink: 0; }
+
+/* ── EXPORTAR ── */
+.export-section { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.export-item {
+  background: var(--card); border-radius: 18px;
+  padding: 18px; border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 14px;
+}
+.export-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; flex-shrink: 0; background: var(--bg);
+}
+.export-info { flex: 1; }
+.export-info h4 { font-size: 0.9rem; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.export-info p { font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+.export-btn {
+  padding: 8px 14px; border-radius: 10px; font-size: 0.78rem;
+  font-family: 'DM Sans', sans-serif; font-weight: 500;
+  cursor: pointer; border: none; flex-shrink: 0;
+  transition: opacity 0.15s; -webkit-tap-highlight-color: transparent;
+}
+.export-btn:active { opacity: 0.75; }
+.ebtn-primary { background: var(--moss); color: white; }
+.ebtn-clay { background: var(--clay); color: white; }
+.ebtn-outline { background: var(--bg); color: var(--ink2); border: 1.5px solid var(--line); }
+
+.sync-bar {
+  background: var(--card); border-radius: 16px;
+  padding: 14px 16px; margin-bottom: 14px;
+  border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+}
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex-shrink: 0; transition: background 0.3s; }
+.sync-dot.on { background: var(--moss-light); }
+.sync-bar-text { flex: 1; font-size: 0.8rem; color: var(--muted); }
+.sync-bar-text strong { color: var(--ink); }
+.sync-config-btn {
+  font-size: 0.75rem; padding: 6px 12px; border-radius: 8px;
+  background: var(--bg); border: 1.5px solid var(--line);
+  color: var(--ink2); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  background: var(--ink); border-radius: 18px;
+  padding: 16px 18px; margin-bottom: 14px;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.install-banner .install-icon { font-size: 1.5rem; flex-shrink: 0; }
+.install-banner .install-text h4 { font-size: 0.9rem; font-weight: 500; color: #F8F5F0; margin-bottom: 4px; }
+.install-banner .install-text p { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+.install-steps { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.install-step { font-size: 0.74rem; color: #9A9590; }
+.install-step strong { color: #F8F5F0; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  display: flex; align-items: flex-start; padding-top: 8px;
+  z-index: 99;
+  padding-bottom: var(--safe-bottom);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  background: none; border: none;
+  cursor: pointer; padding: 6px 4px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.nav-icon {
+  width: 28px; height: 28px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; transition: background 0.18s;
+}
+.nav-item.active .nav-icon { background: var(--moss-pale); }
+.nav-label {
+  font-size: 0.62rem; font-weight: 500; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; transition: color 0.18s;
+  letter-spacing: 0.02em;
+}
+.nav-item.active .nav-label { color: var(--moss); }
+
+/* ── MODAL ── */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(26,26,26,0.6); z-index: 200;
+  align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+.modal-bg.open { display: flex; }
+.modal-sheet {
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  width: 100%; max-height: 90vh; overflow-y: auto;
+}
+.modal-handle {
+  width: 36px; height: 4px; background: var(--line);
+  border-radius: 99px; margin: 0 auto 20px;
+}
+.modal-sheet h3 { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.modal-sheet p { font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; line-height: 1.6; }
+.modal-input {
+  width: 100%; border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 13px 16px; font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; color: var(--ink); background: var(--bg);
+  outline: none; margin-bottom: 14px; transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.modal-input:focus { border-color: var(--moss-light); }
+.modal-btns { display: flex; gap: 10px; }
+.modal-btns button {
+  flex: 1; padding: 13px; border-radius: 14px; font-size: 0.88rem;
+  font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer;
+  border: none; -webkit-tap-highlight-color: transparent;
+}
+.mbtn-cancel { background: var(--bg); color: var(--ink2); border: 1.5px solid var(--line) !important; }
+.mbtn-save { background: var(--moss); color: white; }
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 500;
+  color: var(--ink); margin-bottom: 4px; letter-spacing: -0.02em;
+}
+.sec-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px);
+  left: 50%; transform: translateX(-50%) translateY(16px);
+  background: var(--ink); color: #F8F5F0;
+  padding: 11px 22px; border-radius: 99px;
+  font-size: 0.82rem; font-weight: 500; white-space: nowrap;
+  opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 300;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 48px 20px;
+  color: var(--muted); font-size: 0.88rem; line-height: 1.7;
+}
+.empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; }
+
+/* ── SECTION-SPECIFIC HEADER COLORS ── */
+#historial .sec-title { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>Nutri<em>Track</em></h1>
+  <div class="header-right">
+    <div class="sync-indicator" id="sync-indicator"></div>
+    <div class="header-date-chip" id="header-date-chip"></div>
+  </div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- ── REGISTRO ── -->
+  <div id="registro" class="section active">
+    <div class="date-strip">
+      <button class="date-arrow" onclick="changeDay(-1)">‹</button>
+      <div class="date-center">
+        <div class="date-main" id="date-main"></div>
+        <div class="date-sub" id="date-sub"></div>
+      </div>
+      <button class="date-arrow" onclick="changeDay(1)">›</button>
+    </div>
+
+    <div class="progress-card">
+      <div class="ring-wrap">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle class="ring-bg" cx="32" cy="32" r="27"/>
+          <circle class="ring-fill" id="ring-fill" cx="32" cy="32" r="27"
+            stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+        </svg>
+        <div class="ring-text" id="ring-pct">0%</div>
+      </div>
+      <div class="progress-info">
+        <div class="prog-title" id="prog-title">Empieza tu día</div>
+        <div class="prog-sub" id="prog-sub">Marca tus porciones</div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar-fill" id="prog-bar-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="meals-container"></div>
+
+    <div class="notes-card">
+      <label class="notes-label">Notas del día</label>
+      <textarea class="notes-ta" id="day-notes" rows="3"
+        placeholder="¿Cómo te sentiste? ¿Algo que compensar mañana?"></textarea>
+    </div>
+  </div>
+
+  <!-- ── HISTORIAL ── -->
+  <div id="historial" class="section">
+    <div class="sec-title">Historial</div>
+    <div class="sec-sub">Últimos 7 días</div>
+    <div class="week-row" id="week-row"></div>
+    <div class="hist-list" id="hist-list"></div>
+  </div>
+
+  <!-- ── PLAN ── -->
+  <div id="plan" class="section">
+    <div class="sec-title">Mi plan</div>
+    <div class="sec-sub">Porciones por comida · Gabriela · 21/04/2026</div>
+    <div class="plan-scroll">
+      <table class="plan-tbl">
+        <thead>
+          <tr>
+            <th>Grupo</th><th>Total</th>
+            <th>Pre</th><th>Des</th><th>Col</th><th>Com</th><th>Cen</th>
+          </tr>
+        </thead>
+        <tbody id="plan-tbody"></tbody>
+      </table>
+    </div>
+    <div class="recs-card">
+      <h4>Recomendaciones</h4>
+      <ul>
+        <li>1 porción de leguminosas = 1 cereal + 1 proteína</li>
+        <li>Barra Wild Protein = 1 lácteo</li>
+        <li>Barra Kirkland = 30 g proteína Isopure</li>
+        <li>1 scoop de Isopure = 3 proteínas</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── EQUIVALENCIAS ── -->
+  <div id="equivalencias" class="section">
+    <div class="sec-title">Equivalencias</div>
+    <div class="sec-sub">Alimentos por grupo</div>
+    <div class="efilter" id="efilter"></div>
+    <div class="eq-list" id="eq-list"></div>
+  </div>
+
+  <!-- ── EXPORTAR ── -->
+  <div id="exportar" class="section">
+    <div class="sec-title">Exportar</div>
+    <div class="sec-sub">Guarda o sincroniza tus datos</div>
+
+    <div class="sync-bar">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span class="sync-bar-text" id="sync-bar-text">Sin Google Sheets</span>
+      <button class="sync-config-btn" onclick="openModal()">Configurar</button>
+    </div>
+
+    <div class="export-section">
+      <div class="export-item">
+        <div class="export-icon">📥</div>
+        <div class="export-info">
+          <h4>Descargar CSV</h4>
+          <p>Historial completo para Excel o Sheets</p>
+        </div>
+        <button class="export-btn ebtn-primary" onclick="exportCSV()">CSV</button>
+      </div>
+      <div class="export-item">
+        <div class="export-icon">☁️</div>
+        <div class="export-info">
+          <h4>Sincronizar hoy</h4>
+          <p>Enviar registro de hoy a Google Sheets</p>
+        </div>
+        <button class="export-btn ebtn-clay" onclick="syncToSheets()">Sync</button>
+      </div>
+      <div class="export-item">
+        <div class="export-icon">💾</div>
+        <div class="export-info">
+          <h4>Backup JSON</h4>
+          <p>Respaldo de todos tus datos</p>
+        </div>
+        <button class="export-btn ebtn-outline" onclick="exportBackup()">Backup</button>
+      </div>
+      <div class="export-item">
+        <div class="export-icon">📂</div>
+        <div class="export-info">
+          <h4>Restaurar</h4>
+          <p>Carga un backup en este dispositivo</p>
+        </div>
+        <label class="export-btn ebtn-outline" style="cursor:pointer;display:inline-flex;align-items:center;">
+          Cargar
+          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+        </label>
+      </div>
+    </div>
+
+    <div class="install-banner">
+      <div class="install-icon">📱</div>
+      <div class="install-text">
+        <h4>Instala como app</h4>
+        <p>Úsala desde tu pantalla de inicio, sin abrir el navegador.</p>
+        <div class="install-steps">
+          <div class="install-step"><strong>Safari iOS:</strong> Toca compartir → "Agregar a pantalla de inicio"</div>
+          <div class="install-step"><strong>Chrome Android:</strong> Menú → "Añadir a pantalla de inicio"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB guardar -->
+<button class="save-fab" id="save-fab" onclick="saveDay()">
+  <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <path d="M20 6L9 17l-5-5"/>
+  </svg>
+</button>
+
+<!-- Bottom nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-section="registro">
+    <div class="nav-icon">📋</div>
+    <span class="nav-label">Registro</span>
+  </button>
+  <button class="nav-item" data-section="historial">
+    <div class="nav-icon">📊</div>
+    <span class="nav-label">Historial</span>
+  </button>
+  <button class="nav-item" data-section="plan">
+    <div class="nav-icon">📄</div>
+    <span class="nav-label">Plan</span>
+  </button>
+  <button class="nav-item" data-section="equivalencias">
+    <div class="nav-icon">🥗</div>
+    <span class="nav-label">Equivalencias</span>
+  </button>
+  <button class="nav-item" data-section="exportar">
+    <div class="nav-icon">☁️</div>
+    <span class="nav-label">Exportar</span>
+  </button>
+</nav>
+
+<!-- Modal sheets -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3>Conectar Google Sheets</h3>
+    <p>Pega la URL de tu Web App de Apps Script para sincronización automática.</p>
+    <input class="modal-input" id="sheets-url" type="url" placeholder="https://script.google.com/macros/s/...">
+    <div class="modal-btns">
+      <button class="mbtn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="mbtn-save" onclick="saveSheets()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAN = [
+  {grupo:"Verduras",               total:4,  pre:0,des:0,col:1,com:1,cen:2},
+  {grupo:"Frutas",                 total:6,  pre:2,des:3,col:1,com:0,cen:0},
+  {grupo:"Cereales sin grasa",     total:12, pre:2,des:2,col:2,com:3,cen:3},
+  {grupo:"Proteína baja en grasa", total:6,  pre:0,des:0,col:0,com:4,cen:2},
+  {grupo:"Leche descremada",       total:2,  pre:0,des:2,col:0,com:0,cen:0},
+  {grupo:"Grasas sin proteína",    total:4,  pre:0,des:0,col:0,com:2,cen:2},
+  {grupo:"Grasas con proteína",    total:5,  pre:1,des:2,col:2,com:0,cen:0},
+  {grupo:"Azúcar sin grasa",       total:3,  pre:1,des:1,col:1,com:0,cen:0},
+  {grupo:"Isopure Zero Carb",      total:1,  pre:0,des:1,col:0,com:0,cen:0},
+  {grupo:"Gatorade",               total:1,  pre:1,des:0,col:0,com:0,cen:0},
+];
+const MEALS = [
+  {id:"pre",label:"Pre-entreno",time:"7:00 am", emoji:"🌅",badge:"Fin de semana",key:"pre"},
+  {id:"des",label:"Desayuno",   time:"9:30 am", emoji:"🍳",badge:null,          key:"des"},
+  {id:"col",label:"Colación 1", time:"11:00 am",emoji:"🍎",badge:null,          key:"col"},
+  {id:"com",label:"Comida",     time:"2:00 pm", emoji:"🍽️",badge:null,          key:"com"},
+  {id:"cen",label:"Cena",       time:"9:00 pm", emoji:"🌙",badge:null,          key:"cen"},
+];
+const EQUIV = {
+  "Verduras":[["Acelga cruda","2 tazas"],["Alcachofa mediana","1 pieza"],["Apio","1½ taza"],["Arúgula cruda","4 tazas"],["Berenjena picada cocida","1 taza"],["Berro crudo","2 tazas"],["Betabel crudo","¼ pieza"],["Calabacita","1 pieza"],["Calabaza de castilla cocida","½ taza"],["Cebolla morada/blanca","½ taza"],["Champiñón crudo","1 taza"],["Chayote","½ pieza"],["Chícharo cocido","¼ taza"],["Chile poblano","½ pieza"],["Col cruda","2 tazas"],["Col morada cruda picada","1 taza"],["Col rizada","1 taza"],["Ejote cocido","½ taza"],["Espárrago","6 piezas"],["Espinaca cruda picada","2 tazas"],["Flor de calabaza cocida","1 taza"],["Hongo portobello","1 pieza"],["Jícama picada","½ taza"],["Lechuga","3 tazas"],["Nopal cocido","1 taza"],["Nopal crudo","2 piezas"],["Pepino rebanado","1 taza"],["Pimiento de color","1 pieza"],["Tomate/jitomate","1 pieza"],["Tomate cherry","4 piezas"],["Zanahoria cruda picada","½ taza"],["Zanahoria miniatura","4 piezas"]],
+  "Frutas":[["Agua de coco","1½ taza"],["Arándano azul","¾ taza"],["Cereza","20 piezas"],["Chabacano","4 piezas"],["Ciruela amarilla","3 piezas"],["Durazno amarillo","2 piezas"],["Frambuesa","1 taza"],["Fresa rebanada","1 taza"],["Granada roja","1 pieza"],["Guayaba","3 piezas"],["Higo","2 piezas"],["Kiwi","1½ pieza"],["Mandarina","2 piezas"],["Mango ataúlfo","½ pieza"],["Mango manila","1 pieza"],["Mango picado","1 taza"],["Manzana","1 pieza"],["Melón picado","1 taza"],["Moras","¾ taza"],["Naranja","2 piezas"],["Nectarina","1 pieza"],["Papaya picada","1 taza"],["Pera","½ pieza"],["Piña picada","¾ taza"],["Pitahaya","2 piezas"],["Plátano","½ pieza"],["Plátano dominico","3 piezas"],["Sandía picada","1 taza"],["Toronja","1 pieza"],["Tuna","2 piezas"],["Uva","18 piezas"],["Zarzamora","1 taza"]],
+  "Cereales sin grasa":[["Arroz cocido","¼ taza"],["Arroz integral cocido","⅓ taza"],["Avena en hojuela cruda","⅓ taza"],["Camote al horno","⅓ taza"],["Couscous cocido","⅓ taza"],["Elote","½ taza"],["Galletas habaneras","4 piezas"],["Galletas marías","5 piezas"],["Granola","3 cucharadas"],["Harina de avena","2 cucharadas"],["Pan integral","1 pieza"],["Pan integral tostado","1 pieza"],["Pan pita integral","½ pieza"],["Papa cocida","½ pieza"],["Pasta cocida","½ taza"],["Quinoa cocida","½ taza"],["Tortilla de maíz","1 pieza"],["Tortilla de nopal","3 piezas"],["Tortillas mission ligeras","3 piezas"],["Tortitas de arroz","2 piezas"],["Tostadas horneadas","2 piezas"],["Totopos horneados","30 g"],["Waffle sin azúcar","1 pieza"]],
+  "Proteína baja en grasa":[["Arrachera de res","30 g"],["Atún en aceite","⅓ lata"],["Chuleta de cerdo","45 g"],["Jamón bajo en grasa","2 rebanadas"],["Lomo","40 g"],["Muslo de pollo sin piel","½ pieza"],["Pierna de pollo sin piel","⅓ pieza"],["Queso fresco","40 g"],["Queso oaxaca light","30 g"],["Queso panela","40 g"],["Queso ricotta bajo en grasa","3 cdas"],["Res molida magra","30 g"],["Res sin grasa","30 g"],["Salmón","30 g"],["Ternera","35 g"],["Tofú firme","40 g"]],
+  "Leche descremada":[["Barra Wild Protein","1 pieza"],["Kéfir Lifeway","200 ml"],["Leche de soya Kirkland","1 taza"],["Leche descremada","1 taza"],["Leche deslactosada light","1 taza"],["Yoghurt Yoplait doble cero","1 envase"],["Yogurt Chobani bebible","1 pieza"],["Yogurt griego natural sin azúcar","1 taza"]],
+  "Grasas sin proteína":[["Aceite de oliva","1 cdita"],["Aceite de aguacate","1 cdita"],["Aceite en spray","5 disparos"],["Aceituna negra","5 piezas"],["Aceituna verde","6 piezas"],["Aguacate","⅓ pieza"],["Crema","1 cucharada"],["Guacamole","2 cucharadas"],["Mayonesa","1 cdita"],["Queso crema","1 cucharada"]],
+  "Grasas con proteína":[["Almendra","10 piezas"],["Avellana","9 piezas"],["Chocolate sin azúcar","15 g"],["Crema de almendra natural","1 cda"],["Hummus de garbanzo","1 cda"],["Nuez","7 mitades"],["Nuez de la india sin sal","7 piezas"],["Nuez de macadamia","4 piezas"],["Pepita de calabaza","1½ cdas"],["Pistache","18 piezas"],["Semilla de chía","2 cucharadas"],["Tahini","1 cucharada"]],
+  "Azúcar sin grasa":[["Azúcar de mesa","2 cditas"],["Cajeta","1½ cditas"],["Cocoa en polvo","2 cditas"],["Gelatina","½ taza"],["Mermelada","2½ cditas"],["Miel de abeja","2 cditas"],["Miel de maple","12 g"],["Salsa kétchup","2 cucharadas"]],
+};
+
+const APPS_SCRIPT=`function doPost(e){var sheet=SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Registros")||SpreadsheetApp.getActiveSpreadsheet().insertSheet("Registros");if(sheet.getLastRow()===0){sheet.appendRow(["Fecha","Comida","Grupo","Porciones","Cumplidas","Estado","Notas","% día"]);}var data=JSON.parse(e.postData.contents);data.rows.forEach(function(row){sheet.appendRow(row);});return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);}`;
+
+let currentDate = new Date(); currentDate.setHours(0,0,0,0);
+function dateKey(d){return d.toISOString().split('T')[0];}
+function load(){try{return JSON.parse(localStorage.getItem('nutriplan_v3')||'{}');}catch{return {};}}
+function save(data){localStorage.setItem('nutriplan_v3',JSON.stringify(data));}
+
+// ── REGISTRO ──
+function renderRegistro(){
+  const key=dateKey(currentDate);
+  const all=load(); const day=all[key]||{checks:{},notes:''};
+  const today=new Date(); today.setHours(0,0,0,0);
+  const isToday=dateKey(currentDate)===dateKey(today);
+  const opts={weekday:'long',day:'numeric',month:'long'};
+  const d=currentDate.toLocaleDateString('es-MX',opts);
+  document.getElementById('date-main').textContent=d;
+  document.getElementById('date-sub').textContent=isToday?'Hoy':'';
+  document.getElementById('header-date-chip').textContent=currentDate.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+
+  let totalP=0,checkedP=0;
+  MEALS.forEach(m=>{
+    const portions=PLAN.filter(p=>p[m.key]>0);
+    const mc=(day.checks||{})[m.id]||{};
+    portions.forEach(p=>{totalP+=p[m.key];checkedP+=(mc[p.grupo]||[]).filter(Boolean).length;});
+  });
+  const pct=totalP>0?Math.round(checkedP/totalP*100):0;
+  const circ=169.6;
+  document.getElementById('ring-fill').style.strokeDashoffset=circ-(circ*pct/100);
+  document.getElementById('ring-pct').textContent=pct+'%';
+  document.getElementById('prog-bar-fill').style.width=pct+'%';
+  document.getElementById('prog-title').textContent=
+    pct===0?'Empieza tu día':pct===100?'¡Día completo!':checkedP+' de '+totalP+' porciones';
+  document.getElementById('prog-sub').textContent=
+    pct===100?'Cumpliste tu plan':pct>=70?'Vas muy bien':'Sigue marcando tus porciones';
+
+  const container=document.getElementById('meals-container');
+  const openMeals=new Set([...container.querySelectorAll('.meal-card.open')].map(c=>c.dataset.meal));
+  container.innerHTML='';
+
+  MEALS.forEach(meal=>{
+    const portions=PLAN.filter(p=>p[meal.key]>0);
+    if(!portions.length)return;
+    const mc=(day.checks||{})[meal.id]||{};
+    let mDone=0,mTotal=0;
+    portions.forEach(p=>{mTotal+=p[meal.key];mDone+=(mc[p.grupo]||[]).filter(Boolean).length;});
+    const allDone=mDone===mTotal&&mTotal>0;
+    const isOpen=openMeals.has(meal.id)||(!openMeals.size&&meal.id==='des');
+
+    const groups=portions.map(p=>{
+      const arr=mc[p.grupo]||[];
+      const total=p[meal.key]; const done=arr.filter(Boolean).length;
+      const boxes=Array.from({length:total},(_,i)=>{
+        const t=!!arr[i];
+        return `<div class="por-unit ${t?'ticked':''}" onclick="tap('${meal.id}','${p.grupo.replace(/'/g,"\\'")}',${i})">
+          <div class="check-inner">
+            <svg width="13" height="13" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          ${!t?`<span class="por-unit-num">${i+1}</span>`:''}
+        </div>`;
+      }).join('');
+      return `<div class="por-group">
+        <div class="por-group-header">
+          <span class="por-group-name">${p.grupo}</span>
+          <span class="por-count-badge ${done>=total?'done':''}">${done}/${total}</span>
+        </div>
+        <div class="por-units">${boxes}</div>
+      </div>`;
+    }).join('');
+
+    const card=document.createElement('div');
+    card.className='meal-card'+(allDone?' complete':'')+(isOpen?' open':'');
+    card.dataset.meal=meal.id;
+    card.innerHTML=`
+      <div class="meal-card-head" onclick="toggleMeal(this)">
+        <div class="meal-emoji">${meal.emoji}</div>
+        <div class="meal-meta">
+          <div class="meal-name">${meal.label}</div>
+          <div class="meal-time-row">
+            <span class="meal-time">${meal.time}</span>
+            ${meal.badge?`<span class="meal-badge-sm">${meal.badge}</span>`:''}
+          </div>
+        </div>
+        <div class="meal-progress-mini">
+          <span class="meal-pct">${mDone}/${mTotal}</span>
+        </div>
+        <div class="meal-chevron">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+      <div class="meal-body">${groups}</div>`;
+    container.appendChild(card);
+  });
+
+  document.getElementById('day-notes').value=day.notes||'';
+}
+
+function toggleMeal(head){
+  const card=head.closest('.meal-card');
+  card.classList.toggle('open');
+}
+
+function tap(mealId,grupo,index){
+  const key=dateKey(currentDate);
+  const all=load();
+  if(!all[key])all[key]={checks:{},notes:''};
+  if(!all[key].checks[mealId])all[key].checks[mealId]={};
+  if(!all[key].checks[mealId][grupo])all[key].checks[mealId][grupo]=[];
+  all[key].checks[mealId][grupo][index]=!all[key].checks[mealId][grupo][index];
+  save(all);
+  renderRegistro();
+}
+
+function saveDay(){
+  const key=dateKey(currentDate);
+  const all=load();
+  if(!all[key])all[key]={checks:{},notes:''};
+  all[key].notes=document.getElementById('day-notes').value;
+  save(all);
+  showToast('✓ Guardado');
+  renderHistorial();
+}
+
+function changeDay(d){
+  currentDate.setDate(currentDate.getDate()+d);
+  renderRegistro();
+}
+
+// ── HISTORIAL ──
+function getDayPct(d){
+  const all=load(); const day=all[dateKey(d)];
+  if(!day)return null;
+  let t=0,c=0;
+  MEALS.forEach(m=>{
+    const portions=PLAN.filter(p=>p[m.key]>0);
+    const mc=(day.checks||{})[m.id]||{};
+    portions.forEach(p=>{t+=p[m.key];c+=(mc[p.grupo]||[]).filter(Boolean).length;});
+  });
+  return t>0?Math.round(c/t*100):0;
+}
+function getMealDone(d,mId,mKey){
+  const all=load(); const day=all[dateKey(d)];
+  if(!day)return false;
+  const portions=PLAN.filter(p=>p[mKey]>0);
+  const mc=(day.checks||{})[mId]||{};
+  return portions.length>0&&portions.every(p=>(mc[p.grupo]||[]).filter(Boolean).length>=p[mKey]);
+}
+
+function renderHistorial(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const wr=document.getElementById('week-row');
+  wr.innerHTML='';
+  for(let i=6;i>=0;i--){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const pct=getDayPct(d); const isT=dateKey(d)===dateKey(today);
+    wr.innerHTML+=`<div class="wday ${isT?'is-today':''}">
+      <div class="wd-name">${days[d.getDay()]}</div>
+      <div class="wd-num">${d.getDate()}</div>
+      <div class="wd-bar"><div class="wd-bar-fill" style="width:${pct||0}%"></div></div>
+    </div>`;
+  }
+  const hl=document.getElementById('hist-list');
+  hl.innerHTML='';
+  let hasAny=false;
+  for(let i=6;i>=0;i--){
+    const d=new Date(today); d.setDate(d.getDate()-i);
+    const pct=getDayPct(d); if(pct===null)continue;
+    hasAny=true;
+    const cls=pct>=80?'high':pct>=50?'mid':'low';
+    const chips=MEALS.map(m=>{
+      const done=getMealDone(d,m.id,m.key);
+      return `<span class="hist-meal-chip ${done?'done':'miss'}">${m.label}</span>`;
+    }).join('');
+    const ds=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'});
+    hl.innerHTML+=`<div class="hist-item">
+      <div class="hist-item-top">
+        <span class="hist-date">${ds}</span>
+        <span class="hist-pct ${cls}">${pct}%</span>
+      </div>
+      <div class="hist-meals-row">${chips}</div>
+    </div>`;
+  }
+  if(!hasAny)hl.innerHTML=`<div class="empty-state"><div class="empty-icon">📅</div>Aún no hay registros.<br>¡Empieza marcando el día de hoy!</div>`;
+}
+
+// ── PLAN ──
+function renderPlan(){
+  document.getElementById('plan-tbody').innerHTML=PLAN.map(row=>`
+    <tr><td>${row.grupo}</td><td><span class="pbadge">${row.total}</span></td>
+    ${['pre','des','col','com','cen'].map(k=>
+      `<td>${row[k]>0?`<span class="pbadge">${row[k]}</span>`:`<span class="pbadge z">—</span>`}</td>`
+    ).join('')}</tr>`).join('');
+}
+
+// ── EQUIVALENCIAS ──
+let activeGroup=null;
+function renderEquiv(g){
+  activeGroup=g;
+  const ef=document.getElementById('efilter');
+  ef.innerHTML='';
+  [null,...Object.keys(EQUIV)].forEach(gr=>{
+    const b=document.createElement('button');
+    b.className='efbtn'+(activeGroup===gr?' active':'');
+    b.textContent=gr===null?'Todos':gr;
+    b.onclick=()=>renderEquiv(gr);
+    ef.appendChild(b);
+  });
+  const list=document.getElementById('eq-list');
+  list.innerHTML='';
+  const src=g?{[g]:EQUIV[g]}:EQUIV;
+  Object.entries(src).forEach(([grp,items])=>{
+    items.forEach(([f,p])=>{
+      list.innerHTML+=`<div class="eq-item"><span class="eq-food">${f}</span><span class="eq-por">${p}</span></div>`;
+    });
+  });
+}
+
+// ── EXPORT ──
+function exportCSV(){
+  const all=load();
+  const rows=[['Fecha','Comida','Grupo','Porciones','Cumplidas','Estado','Notas','% día']];
+  Object.entries(all).sort().forEach(([key,day])=>{
+    let t=0,c=0;
+    MEALS.forEach(m=>{PLAN.filter(p=>p[m.key]>0).forEach(p=>{t+=p[m.key];c+=(((day.checks||{})[m.id]||{})[p.grupo]||[]).filter(Boolean).length;});});
+    const pct=t>0?Math.round(c/t*100):0;
+    MEALS.forEach(m=>{
+      PLAN.filter(p=>p[m.key]>0).forEach(p=>{
+        const arr=(((day.checks||{})[m.id]||{})[p.grupo]||[]);
+        const done=arr.filter(Boolean).length;
+        rows.push([key,m.label,p.grupo,p[m.key],done,done>=p[m.key]?'Completo':`${done}/${p[m.key]}`,day.notes||'',pct+'%']);
+      });
+    });
+  });
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`nutritrack_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('📥 CSV descargado');
+}
+function exportBackup(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));
+  a.download=`nutritrack_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('💾 Backup descargado');
+}
+function importBackup(e){
+  const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(typeof d!=='object')throw 0;save(d);renderRegistro();renderHistorial();showToast('✓ Datos restaurados');}catch{showToast('⚠ Archivo inválido');}};
+  r.readAsText(file);
+}
+function getSheetsUrl(){return localStorage.getItem('sheets_url')||'';}
+function updateSyncUI(){
+  const url=getSheetsUrl();
+  document.getElementById('sync-dot').classList.toggle('on',!!url);
+  document.getElementById('sync-indicator').classList.toggle('on',!!url);
+  document.getElementById('sync-bar-text').innerHTML=url?`Conectado · <strong>Google Sheets</strong>`:'Sin Google Sheets configurado';
+}
+function openModal(){document.getElementById('sheets-url').value=getSheetsUrl();document.getElementById('modal-bg').classList.add('open');}
+function closeModal(){document.getElementById('modal-bg').classList.remove('open');}
+function saveSheets(){
+  const url=document.getElementById('sheets-url').value.trim();
+  if(url&&!url.startsWith('https://')){showToast('⚠ URL inválida');return;}
+  localStorage.setItem('sheets_url',url);
+  updateSyncUI();closeModal();showToast(url?'✓ Sheets conectado':'URL eliminada');
+}
+async function syncToSheets(){
+  const url=getSheetsUrl(); if(!url){openModal();return;}
+  const key=dateKey(currentDate); const all=load(); const day=all[key];
+  if(!day){showToast('⚠ Guarda el día primero');return;}
+  let t=0,c=0;
+  MEALS.forEach(m=>{PLAN.filter(p=>p[m.key]>0).forEach(p=>{t+=p[m.key];c+=(((day.checks||{})[m.id]||{})[p.grupo]||[]).filter(Boolean).length;});});
+  const pct=t>0?Math.round(c/t*100):0;
+  const rows=[];
+  MEALS.forEach(m=>{PLAN.filter(p=>p[m.key]>0).forEach(p=>{const arr=(((day.checks||{})[m.id]||{})[p.grupo]||[]);const done=arr.filter(Boolean).length;rows.push([key,m.label,p.grupo,p[m.key],done,done>=p[m.key]?'Completo':`${done}/${p[m.key]}`,day.notes||'',pct+'%']);});});
+  showToast('⏳ Sincronizando...');
+  try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows})});showToast('✓ Sincronizado');}
+  catch{showToast('⚠ Error de conexión');}
+}
+
+// ── NAVIGATION ──
+document.querySelectorAll('.nav-item').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    const id=btn.dataset.section;
+    document.getElementById(id).classList.add('active');
+    document.querySelector('.scroll-area').scrollTo(0,0);
+    const fab=document.getElementById('save-fab');
+    fab.style.display=id==='registro'?'flex':'none';
+    if(id==='historial')renderHistorial();
+  });
+});
+document.getElementById('modal-bg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+renderRegistro();
+renderPlan();
+renderEquiv(null);
+updateSyncUI();
+</script>
+</body>
+</html>
