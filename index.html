@@ -558,13 +558,13 @@ body {
   <!-- ── PLAN ── -->
   <div id="plan" class="section">
     <div class="sec-title">Mi plan</div>
-    <div class="sec-sub">Porciones por comida · Gabriela · 21/04/2026</div>
+    <div class="sec-sub">Porciones por comida · Gabriela · 10/06/2026</div>
     <div class="plan-scroll">
       <table class="plan-tbl">
         <thead>
           <tr>
             <th>Grupo</th><th>Total</th>
-            <th>Pre</th><th>Des</th><th>Col</th><th>Com</th><th>Cen</th>
+            <th>Pre FS</th><th>Pre ES</th><th>Des</th><th>Col</th><th>Com</th><th>Cen</th>
           </tr>
         </thead>
         <tbody id="plan-tbody"></tbody>
@@ -702,23 +702,23 @@ body {
 
 <script>
 const PLAN = [
-  {grupo:"Verduras",               total:4,  pre:0,des:0,col:1,com:1,cen:2},
-  {grupo:"Frutas",                 total:6,  pre:2,des:3,col:1,com:0,cen:0},
-  {grupo:"Cereales sin grasa",     total:12, pre:2,des:2,col:2,com:3,cen:3},
-  {grupo:"Proteína baja en grasa", total:6,  pre:0,des:0,col:0,com:4,cen:2},
-  {grupo:"Leche descremada",       total:2,  pre:0,des:2,col:0,com:0,cen:0},
-  {grupo:"Grasas sin proteína",    total:4,  pre:0,des:0,col:0,com:2,cen:2},
-  {grupo:"Grasas con proteína",    total:5,  pre:1,des:2,col:2,com:0,cen:0},
-  {grupo:"Azúcar sin grasa",       total:3,  pre:1,des:1,col:1,com:0,cen:0},
-  {grupo:"Isopure Zero Carb",      total:1,  pre:0,des:1,col:0,com:0,cen:0},
-  {grupo:"Gatorade",               total:1,  pre:1,des:0,col:0,com:0,cen:0},
+  {grupo:"Verduras",               total:4,  pref:0,pres:0,des:0,col:1,com:1,cen:2},
+  {grupo:"Frutas",                 total:3,  pref:1,pres:1,des:1,col:0,com:0,cen:0},
+  {grupo:"Cereales sin grasa",     total:12, pref:2,pres:1,des:1,col:0,com:4,cen:4},
+  {grupo:"Proteína baja en grasa", total:6,  pref:0,pres:0,des:0,col:0,com:3,cen:3},
+  {grupo:"Leche descremada",       total:2,  pref:0,pres:0,des:2,col:0,com:0,cen:0},
+  {grupo:"Grasas",                 total:8,  pref:1,pres:0,des:2,col:1,com:2,cen:2},
+  {grupo:"Azúcar sin grasa",       total:2,  pref:1,pres:1,des:0,col:0,com:0,cen:0},
+  {grupo:"Isopure Zero Carb",      total:1,  pref:0,pres:0,des:1,col:0,com:0,cen:0},
+  {grupo:"Gatorade",               total:6,  pref:3,pres:3,des:0,col:0,com:0,cen:0},
 ];
 const MEALS = [
-  {id:"pre",label:"Pre-entreno",time:"7:00 am", emoji:"🌅",badge:"Fin de semana",key:"pre"},
-  {id:"des",label:"Desayuno",   time:"9:30 am", emoji:"🍳",badge:null,          key:"des"},
-  {id:"col",label:"Colación 1", time:"11:00 am",emoji:"🍎",badge:null,          key:"col"},
-  {id:"com",label:"Comida",     time:"2:00 pm", emoji:"🍽️",badge:null,          key:"com"},
-  {id:"cen",label:"Cena",       time:"9:00 pm", emoji:"🌙",badge:null,          key:"cen"},
+  {id:"pref",label:"Pre-entreno fin",  time:"7:00 am", emoji:"🌅",badge:"Fin de semana", key:"pref"},
+  {id:"pres",label:"Pre-entreno entre",time:"7:00 am", emoji:"🌄",badge:"Entre semana",  key:"pres"},
+  {id:"des", label:"Desayuno",         time:"9:30 am", emoji:"🍳",badge:null,            key:"des"},
+  {id:"col", label:"Colación 1",       time:"11:00 am",emoji:"🍎",badge:null,            key:"col"},
+  {id:"com", label:"Comida",           time:"2:00 pm", emoji:"🍽️",badge:null,            key:"com"},
+  {id:"cen", label:"Cena",             time:"9:00 pm", emoji:"🌙",badge:null,            key:"cen"},
 ];
 const EQUIV = {
   "Verduras":[["Acelga cruda","2 tazas"],["Alcachofa mediana","1 pieza"],["Apio","1½ taza"],["Arúgula cruda","4 tazas"],["Berenjena picada cocida","1 taza"],["Berro crudo","2 tazas"],["Betabel crudo","¼ pieza"],["Calabacita","1 pieza"],["Calabaza de castilla cocida","½ taza"],["Cebolla morada/blanca","½ taza"],["Champiñón crudo","1 taza"],["Chayote","½ pieza"],["Chícharo cocido","¼ taza"],["Chile poblano","½ pieza"],["Col cruda","2 tazas"],["Col morada cruda picada","1 taza"],["Col rizada","1 taza"],["Ejote cocido","½ taza"],["Espárrago","6 piezas"],["Espinaca cruda picada","2 tazas"],["Flor de calabaza cocida","1 taza"],["Hongo portobello","1 pieza"],["Jícama picada","½ taza"],["Lechuga","3 tazas"],["Nopal cocido","1 taza"],["Nopal crudo","2 piezas"],["Pepino rebanado","1 taza"],["Pimiento de color","1 pieza"],["Tomate/jitomate","1 pieza"],["Tomate cherry","4 piezas"],["Zanahoria cruda picada","½ taza"],["Zanahoria miniatura","4 piezas"]],
@@ -920,7 +920,7 @@ function renderHistorial(){
 function renderPlan(){
   document.getElementById('plan-tbody').innerHTML=PLAN.map(row=>`
     <tr><td>${row.grupo}</td><td><span class="pbadge">${row.total}</span></td>
-    ${['pre','des','col','com','cen'].map(k=>
+    ${['pref','pres','des','col','com','cen'].map(k=>
       `<td>${row[k]>0?`<span class="pbadge">${row[k]}</span>`:`<span class="pbadge z">—</span>`}</td>`
     ).join('')}</tr>`).join('');
 }
